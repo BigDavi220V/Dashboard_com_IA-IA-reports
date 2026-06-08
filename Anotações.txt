@@ -1,0 +1,20 @@
+IA report
+
+O que é IA report?
+*construção de páginas dashboard outbounds > Data visualization (permite exibir dados além do padrão que a ferramenta comum utilizada tem a oferecer)
+
+*capacidade de evolução de manutenção de vai ser disponibilzado.
+
+*Gerenciamento de custos
+
+*Sistemas completos de acesso a dados e informações
+
+OBS: IA report não é uma bala de prata. Se for para apresentar os dados de forma estática então tem beneficios, mas se houver atualização constante de dados isso pode gerar custo para as empresas, pois há possibilidades de consumir muitos tokens. Sendo assim, a IA report quando for utilizar precisa-se pensar se a situação abordada vale a pena seu uso.
+
+O que não é IA report (IA as a process)?
+*agentes / processos de workflows copleto de tratamento de dados
+*Ajuda para escreveruma fórmula
+*gerar uma tabela bonita
+
+===Prompt usado no claude===
+Crie um agente que leia o arquivo 'planilha base Porsche.xlsc' e aplique as regras do 'Prompt do projeto Porsche.md' para gerar um novo arquivo tratado.
