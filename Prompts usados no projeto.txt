@@ -1,0 +1,38 @@
+Prompt para tratar os dados da plahilha excel:
+Crie um agente que leia o arquivo 'planilha base Porsche.xlsc' e aplique as regras do 'Prompt do projeto Porsche.md' para gerar um novo arquivo tratado.
+
+Prompt para o Dashboard:
+
+Prompt: Renderize os dados do arquivo 'Planilha base Porsche (Sanitizada).xlsx' em um dashoard no formato de arquivo index.html
+
+Intruções:
+
+OBS: Existe colunas em oculto e não quero que sejam utilizadas por você.
+
+#Filtros que quero:
+* Modelos da Porsche
+* Model Year
+* City
+* Pay method
+
+# perguntas de negócios e kpis:
+* Quais os principais modelos de carro vendidos por cidade
+*Qual o ano de modelo de carro que mais saiu em um período
+*Quero insght de carros populares de vendas com base nos dados em cada cidade
+
+Atenção: sobre o UI/UX se basei nop site oficial da Porsche Brasil: https://www.porsche.com/brazil/pt/
+
+Tenha um ar de elegante e refinado.
+
+Prompt para melhoria de dashboard:
+
+você fez um excelente trabalho nesse arquivo, porém preciso que o gráfico funcione de forma dinâmica ao selecionar os botões de lista:
+* Modelos da Porsche
+* Model Year
+* City
+* Pay method
+
+Matenha o desing já criado e faça uma mudança dinâmica nos gráficos ao mudar as opções dos botões selecionados.
+
+Prompt para criar documentação que explica o projeto:
+Crie um arquivo explicando o projeto em '.md' sobre todos o processos feitos e também uma explicação do dashboard criado.

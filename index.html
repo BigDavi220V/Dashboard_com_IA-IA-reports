@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porsche Sales Dashboard | Business Intelligence</title>
+    <meta name="description" content="Dashboard de vendas Porsche — análise de modelos, cidades e métodos de pagamento com insights de negócio.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ═══════════════════════════════════════════════
+           DESIGN SYSTEM — Porsche-Inspired Premium Theme
+           ═══════════════════════════════════════════════ */
+        :root {
+            /* Core Palette */
+            --porsche-black: #0E1418;
+            --porsche-dark: #1A1D21;
+            --porsche-card: #22262B;
+            --porsche-card-hover: #2A2F35;
+            --porsche-border: rgba(255, 255, 255, 0.06);
+            --porsche-border-active: rgba(255, 255, 255, 0.15);
+
+            /* Accent Colors */
+            --porsche-red: #D5001C;
+            --porsche-red-glow: rgba(213, 0, 28, 0.25);
+            --porsche-gold: #C9A96E;
+            --porsche-gold-light: #E8D5A8;
+            --porsche-silver: #A0A8B4;
+
+            /* Text */
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.65);
+            --text-muted: rgba(255, 255, 255, 0.38);
+
+            /* Chart Palette */
+            --chart-1: #D5001C;
+            --chart-2: #C9A96E;
+            --chart-3: #4A9EDE;
+            --chart-4: #6EC8A0;
+            --chart-5: #E87040;
+            --chart-6: #A87CE8;
+            --chart-7: #E8D5A8;
+            --chart-8: #DE4A6E;
+            --chart-9: #4ADEBC;
+            --chart-10: #DE9E4A;
+
+            /* Spacing */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+
+            /* Radius */
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+
+            /* Transitions */
+            --transition-fast: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+            --transition-base: 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+            --transition-slow: 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        /* ═══════ RESET & BASE ═══════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--porsche-black);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ═══════ AMBIENT BACKGROUND ═══════ */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--porsche-red-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+            animation: ambientPulse 8s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -300px;
+            left: -200px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(201, 169, 110, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+            animation: ambientPulse 10s ease-in-out 2s infinite alternate;
+        }
+
+        @keyframes ambientPulse {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.15); opacity: 0.5; }
+        }
+
+        /* ═══════ HEADER ═══════ */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(14, 20, 24, 0.85);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid var(--porsche-border);
+            padding: 0 var(--space-xl);
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header__brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .header__logo {
+            width: 36px;
+            height: 36px;
+        }
+
+        .header__logo svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .header__title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--text-primary);
+        }
+
+        .header__subtitle {
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--porsche-gold);
+            margin-top: 2px;
+        }
+
+        .header__meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .header__status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .header__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ADE80;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ═══════ MAIN LAYOUT ═══════ */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: var(--space-xl) var(--space-xl) var(--space-3xl);
+        }
+
+        /* ═══════ FILTER BAR ═══════ */
+        .filters {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-xl);
+            padding: var(--space-lg);
+            background: var(--porsche-card);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-lg);
+            animation: slideUp 0.6s var(--transition-base) both;
+        }
+
+        .filters__group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filters__label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--porsche-gold);
+            margin-bottom: var(--space-sm);
+        }
+
+        .filters__select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--porsche-dark);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A0A8B4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .filters__select:hover { border-color: var(--porsche-border-active); }
+        .filters__select:focus {
+            outline: none;
+            border-color: var(--porsche-gold);
+            box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.15);
+        }
+
+        .filters__reset {
+            align-self: flex-end;
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--porsche-border-active);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .filters__reset:hover {
+            background: var(--porsche-red);
+            border-color: var(--porsche-red);
+            color: var(--text-primary);
+        }
+
+        /* ═══════ KPI GRID ═══════ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .kpi-card {
+            background: var(--porsche-card);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-base);
+            animation: slideUp 0.6s var(--transition-base) both;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--porsche-border-active);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--porsche-red), var(--porsche-gold));
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .kpi-card:hover::before { opacity: 1; }
+
+        .kpi-card__label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+        }
+
+        .kpi-card__value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+            margin-bottom: var(--space-xs);
+        }
+
+        .kpi-card__detail {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .kpi-card__icon {
+            position: absolute;
+            top: var(--space-lg);
+            right: var(--space-lg);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: rgba(213, 0, 28, 0.1);
+        }
+
+        .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+        .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+        .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+        .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+        .kpi-card:nth-child(5) { animation-delay: 0.5s; }
+
+        /* ═══════ CHARTS GRID ═══════ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .chart-panel {
+            background: var(--porsche-card);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            transition: all var(--transition-base);
+            animation: fadeIn 0.8s ease both;
+        }
+
+        .chart-panel:hover {
+            border-color: var(--porsche-border-active);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-panel--wide {
+            grid-column: 1 / -1;
+        }
+
+        .chart-panel__header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+
+        .chart-panel__title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.01em;
+        }
+
+        .chart-panel__desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .chart-panel__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(201, 169, 110, 0.1);
+            border: 1px solid rgba(201, 169, 110, 0.2);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--porsche-gold);
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+        }
+
+        .chart-container--sm {
+            height: 280px;
+        }
+
+        /* ═══════ INSIGHTS SECTION ═══════ */
+        .insights {
+            margin-top: var(--space-xl);
+            animation: fadeIn 1s ease both;
+        }
+
+        .insights__title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .insights__title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--porsche-red), var(--porsche-gold));
+            border-radius: 2px;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .insight-card {
+            background: var(--porsche-card);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .insight-card:hover {
+            border-color: var(--porsche-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+        }
+
+        .insight-card__city {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--porsche-gold);
+            margin-bottom: var(--space-sm);
+        }
+
+        .insight-card__model {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .insight-card__detail {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .insight-card__tag {
+            display: inline-block;
+            margin-top: var(--space-sm);
+            padding: 3px 10px;
+            background: rgba(213, 0, 28, 0.12);
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--porsche-red);
+            letter-spacing: 0.04em;
+        }
+
+        .insight-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--porsche-gold), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .insight-card:hover::after { opacity: 1; }
+
+        /* ═══════ TABLE SECTION ═══════ */
+        .table-section {
+            margin-top: var(--space-xl);
+            animation: fadeIn 1s ease both;
+        }
+
+        .table-panel {
+            background: var(--porsche-card);
+            border: 1px solid var(--porsche-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .table-panel__header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--porsche-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-panel__title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table-panel__count {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--porsche-gold);
+            background: rgba(201, 169, 110, 0.05);
+            border-bottom: 1px solid var(--porsche-border);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 11px 16px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--porsche-border);
+            white-space: nowrap;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+        }
+
+        .data-table td:first-child {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .status-badge--delivered { background: rgba(74, 222, 128, 0.12); color: #4ADE80; }
+        .status-badge--pending { background: rgba(251, 191, 36, 0.12); color: #FBBF24; }
+        .status-badge--transit { background: rgba(74, 158, 222, 0.12); color: #4A9EDE; }
+        .status-badge--cancelled { background: rgba(213, 0, 28, 0.12); color: #F87171; }
+        .status-badge--other { background: rgba(160, 168, 180, 0.12); color: var(--porsche-silver); }
+
+        /* ═══════ FOOTER ═══════ */
+        .footer {
+            margin-top: var(--space-3xl);
+            padding: var(--space-lg) var(--space-xl);
+            border-top: 1px solid var(--porsche-border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            letter-spacing: 0.05em;
+        }
+
+        .footer a {
+            color: var(--porsche-gold);
+            text-decoration: none;
+        }
+
+        /* ═══════ ANIMATIONS ═══════ */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ═══════ SCROLLBAR ═══════ */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--porsche-border-active); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--porsche-silver); }
+
+        /* ═══════ RESPONSIVE ═══════ */
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 0 var(--space-md); }
+            .main { padding: var(--space-md); }
+            .filters { flex-direction: column; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-card__value { font-size: 1.5rem; }
+            .header__meta { display: none; }
+            .insights-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ═══════ NO-DATA STATE ═══════ */
+        .no-data {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .no-data__icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-md);
+            opacity: 0.3;
+        }
+
+        /* ═══════ ACTIVE FILTER PILLS ═══════ */
+        .active-filter-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 14px;
+            background: rgba(201, 169, 110, 0.08);
+            border: 1px solid rgba(201, 169, 110, 0.2);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            user-select: none;
+        }
+
+        .active-filter-pill:hover {
+            background: rgba(213, 0, 28, 0.15);
+            border-color: rgba(213, 0, 28, 0.3);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════ HEADER ═══════ -->
+    <header class="header" id="header">
+        <div class="header__brand">
+            <div class="header__logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="48" stroke="#C9A96E" stroke-width="2" fill="none"/>
+                    <circle cx="50" cy="50" r="38" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.4"/>
+                    <text x="50" y="56" text-anchor="middle" fill="#C9A96E" font-family="Inter, sans-serif" font-size="22" font-weight="700">P</text>
+                </svg>
+            </div>
+            <div>
+                <div class="header__title">Porsche Sales Dashboard</div>
+                <div class="header__subtitle">Business Intelligence</div>
+            </div>
+        </div>
+        <div class="header__meta">
+            <div class="header__status">
+                <span class="header__dot"></span>
+                <span>Dados atualizados</span>
+            </div>
+            <span id="recordCount">100 registros</span>
+        </div>
+    </header>
+
+    <!-- ═══════ MAIN ═══════ -->
+    <main class="main">
+
+        <!-- Filters -->
+        <section class="filters" id="filterBar">
+            <div class="filters__group">
+                <label class="filters__label" for="filterModel">Modelo Porsche</label>
+                <select class="filters__select" id="filterModel">
+                    <option value="">Todos os Modelos</option>
+                </select>
+            </div>
+            <div class="filters__group">
+                <label class="filters__label" for="filterYear">Model Year</label>
+                <select class="filters__select" id="filterYear">
+                    <option value="">Todos os Anos</option>
+                </select>
+            </div>
+            <div class="filters__group">
+                <label class="filters__label" for="filterCity">City</label>
+                <select class="filters__select" id="filterCity">
+                    <option value="">Todas as Cidades</option>
+                </select>
+            </div>
+            <div class="filters__group">
+                <label class="filters__label" for="filterPayment">Pay Method</label>
+                <select class="filters__select" id="filterPayment">
+                    <option value="">Todos os Métodos</option>
+                </select>
+            </div>
+            <button class="filters__reset" id="resetFilters">Limpar Filtros</button>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card">
+                <div class="kpi-card__icon">🏎️</div>
+                <div class="kpi-card__label">Total de Vendas</div>
+                <div class="kpi-card__value" id="kpiTotalSales">—</div>
+                <div class="kpi-card__detail" id="kpiTotalSalesDetail">unidades vendidas</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card__icon">💰</div>
+                <div class="kpi-card__label">Receita Total</div>
+                <div class="kpi-card__value" id="kpiRevenue">—</div>
+                <div class="kpi-card__detail" id="kpiRevenueDetail">valor total</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card__icon">📊</div>
+                <div class="kpi-card__label">Ticket Médio</div>
+                <div class="kpi-card__value" id="kpiAvgTicket">—</div>
+                <div class="kpi-card__detail" id="kpiAvgTicketDetail">por veículo</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card__icon">⭐</div>
+                <div class="kpi-card__label">Modelo Mais Vendido</div>
+                <div class="kpi-card__value" id="kpiTopModel">—</div>
+                <div class="kpi-card__detail" id="kpiTopModelDetail">modelo mais popular</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-card__icon">🏙️</div>
+                <div class="kpi-card__label">Cidade Top</div>
+                <div class="kpi-card__value" id="kpiTopCity">—</div>
+                <div class="kpi-card__detail" id="kpiTopCityDetail">maior volume de vendas</div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="charts-grid">
+            <!-- Top Models by City -->
+            <div class="chart-panel chart-panel--wide" id="panelModelCity">
+                <div class="chart-panel__header">
+                    <div>
+                        <div class="chart-panel__title">Principais Modelos Vendidos por Cidade</div>
+                        <div class="chart-panel__desc">Distribuição dos modelos mais vendidos em cada cidade</div>
+                    </div>
+                    <span class="chart-panel__badge">📍 KPI Geográfico</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartModelCity"></canvas>
+                </div>
+            </div>
+
+            <!-- Model Year Distribution -->
+            <div class="chart-panel" id="panelModelYear">
+                <div class="chart-panel__header">
+                    <div>
+                        <div class="chart-panel__title">Vendas por Model Year</div>
+                        <div class="chart-panel__desc">Qual ano de modelo mais saiu no período</div>
+                    </div>
+                    <span class="chart-panel__badge">📅 Temporal</span>
+                </div>
+                <div class="chart-container chart-container--sm">
+                    <canvas id="chartModelYear"></canvas>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="chart-panel" id="panelPayment">
+                <div class="chart-panel__header">
+                    <div>
+                        <div class="chart-panel__title">Métodos de Pagamento</div>
+                        <div class="chart-panel__desc">Distribuição das formas de pagamento preferidas</div>
+                    </div>
+                    <span class="chart-panel__badge">💳 Financeiro</span>
+                </div>
+                <div class="chart-container chart-container--sm">
+                    <canvas id="chartPayment"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Models Overall -->
+            <div class="chart-panel" id="panelTopModels">
+                <div class="chart-panel__header">
+                    <div>
+                        <div class="chart-panel__title">Top 10 Modelos Mais Vendidos</div>
+                        <div class="chart-panel__desc">Ranking geral de modelos por volume de vendas</div>
+                    </div>
+                    <span class="chart-panel__badge">🏆 Ranking</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartTopModels"></canvas>
+                </div>
+            </div>
+
+            <!-- Revenue by Model -->
+            <div class="chart-panel" id="panelRevenueModel">
+                <div class="chart-panel__header">
+                    <div>
+                        <div class="chart-panel__title">Receita por Modelo</div>
+                        <div class="chart-panel__desc">Contribuição de cada modelo na receita total</div>
+                    </div>
+                    <span class="chart-panel__badge">💰 Revenue</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartRevenueModel"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Insights Section -->
+        <section class="insights" id="insightsSection">
+            <h2 class="insights__title">Insights — Modelos Populares por Cidade</h2>
+            <div class="insights-grid" id="insightsGrid">
+                <!-- Dynamic insights rendered here -->
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="table-section" id="tableSection">
+            <div class="table-panel">
+                <div class="table-panel__header">
+                    <h2 class="table-panel__title">Detalhamento de Vendas</h2>
+                    <span class="table-panel__count" id="tableCount">Mostrando 0 registros</span>
+                </div>
+                <div class="table-wrapper" style="max-height: 520px; overflow-y: auto;">
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Modelo</th>
+                                <th>Ano</th>
+                                <th>Preço (USD)</th>
+                                <th>Km</th>
+                                <th>Pagamento</th>
+                                <th>Cidade</th>
+                                <th>Estado</th>
+                                <th>Vendedor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════ FOOTER ═══════ -->
+    <footer class="footer">
+        <p>Porsche Sales Dashboard &mdash; Data Intelligence Report &copy; 2026 &nbsp;|&nbsp; Powered by Business Analytics</p>
+    </footer>
+
+    <!-- ═══════ DATA & LOGIC ═══════ -->
+    <script>
+    /* ============================================================
+       RAW DATA — extracted from visible columns of the spreadsheet
+       ============================================================ */
+    const RAW_DATA = [
+        {id:6,date:"INVALID",customer:"Michael Adams",model:"718 Cayman",year:2022,price:79500,mileage:9800,payment:"Credit Card",city:"Boston",state:"MA",seller:"kevin",status:"Delivered"},
+        {id:7,date:"2024-03-14",customer:"SOPHIA Miller",model:"911 Turbo S",year:2024,price:235000,mileage:1200,payment:"Wire Transfer",city:"Seattle",state:"WA",seller:"AMANDA scott",status:"Delivered"},
+        {id:8,date:"2024-04-18",customer:"Daniel-Jones",model:"Cayenne Coupe",year:2023,price:112750,mileage:6400,payment:"Financing",city:"Austin",state:"TX",seller:"Brian Hall",status:"In Transit"},
+        {id:9,date:"INVALID",customer:"Olivia Brown",model:"Macan S",year:2021,price:68900,mileage:28,payment:"Cash",city:"Denver",state:"CO",seller:"jessica",status:"Pending"},
+        {id:10,date:"2024-05-22",customer:"Ethan Wilson",model:"Taycan 4S",year:2024,price:121000,mileage:0,payment:"Bank Transfer",city:"Los Angeles",state:"CA",seller:"Thomas King",status:"Delivered"},
+        {id:11,date:"2024-08-06",customer:"Ava Martinez",model:"Panamera 4",year:2023,price:104500,mileage:14500,payment:"Credit Card",city:"Miami",state:"FL",seller:"LISA ray",status:"Cancelled"},
+        {id:12,date:"2024-07-11",customer:"Noah Davis",model:"911 Carrera S",year:2020,price:96300,mileage:41000,payment:"Lease",city:"New York",state:"NY",seller:"Mark Evans",status:"Delivered"},
+        {id:13,date:"INVALID",customer:"Isabella Garcia",model:"Cayenne E-Hybrid",year:2022,price:89750,mileage:11744,payment:"Wire Transfer",city:"San Diego",state:"CA",seller:"nancy reed",status:"Pending Approval"},
+        {id:14,date:"2024-08-19",customer:"Liam Rodriguez",model:"718 Boxster",year:2021,price:73500,mileage:22300,payment:"Debit Card",city:"Chicago",state:"IL",seller:"George Bell",status:"Shipped"},
+        {id:15,date:"2024-09-02",customer:"Mia Hernandez",model:"Macan GTS",year:2024,price:95000,mileage:3500,payment:"Financing",city:"Phoenix",state:"AZ",seller:"Helen Brooks",status:"In Transit"},
+        {id:16,date:"2024-09-17",customer:"James Lopez",model:"Taycan Turbo",year:2023,price:153200.5,mileage:11,payment:"ACH Payment",city:"Dallas",state:"TX",seller:"samuel price",status:"Delivered"},
+        {id:17,date:"INVALID",customer:"Charlotte Young",model:"911 GT3",year:2024,price:241000,mileage:750,payment:"Wire Transfer",city:"Las Vegas",state:"NV",seller:"PETER Ford",status:"Pending"},
+        {id:18,date:"2024-05-11",customer:"Benjamin Allen",model:"Panamera Turbo S",year:2022,price:132000,mileage:19250,payment:"Cash",city:"San Jose",state:"CA",seller:"Angela Green",status:"Delivered"},
+        {id:19,date:"2024-12-12",customer:"Amelia King",model:"Cayenne Turbo GT",year:2024,price:188000,mileage:2100,payment:"Crypto Payment",city:"Houston",state:"TX",seller:"Victor Stone",status:"Awaiting Delivery"},
+        {id:20,date:"2024-12-25",customer:"Lucas Wright",model:"911 Carrera Cabriolet",year:2023,price:127800,mileage:12000,payment:"Credit Card",city:"Atlanta",state:"GA",seller:"rachel turner",status:"Delivered"},
+        {id:21,date:"2025-01-06",customer:"Harper Scott",model:"Macan",year:2021,price:58900,mileage:33700,payment:"Bank Transfer",city:"Orlando",state:"FL",seller:"Chris Moore",status:"Pending"},
+        {id:22,date:"INVALID",customer:"Henry Torres",model:"718 Spyder RS",year:2024,price:164000,mileage:900,payment:"Financing",city:"Portland",state:"OR",seller:"LAURA Hill",status:"In Transit"},
+        {id:23,date:"2025-02-14",customer:"Evelyn Nguyen",model:"Taycan Cross Turismo",year:2023,price:118500,mileage:7800,payment:"Wire Transfer",city:"Charlotte",state:"NC",seller:"Martin Young",status:"Delivered"},
+        {id:24,date:"INVALID",customer:"Alexander Flores",model:"Cayenne S",year:2022,price:91300,mileage:16000,payment:"Credit Card",city:"Nashville",state:"TN",seller:"Diana Cooper",status:"Pending"},
+        {id:25,date:"2025-03-21",customer:"Abigail Carter",model:"911 Targa 4S",year:2024,price:158750,mileage:2500,payment:"Lease",city:"Minneapolis",state:"MN",seller:"Steve Gray",status:"Delivered"},
+        {id:26,date:"2025-03-28",customer:"Jack Mitchell",model:"Panamera",year:2020,price:72000,mileage:49000,payment:"Bank Transfer",city:"Philadelphia",state:"PA",seller:"Olivia Ross",status:"Cancelled"},
+        {id:27,date:"2025-04-09",customer:"Emily Perez",model:"Macan Electric",year:2025,price:86500,mileage:0,payment:"Wire Transfer",city:"San Antonio",state:"TX",seller:"Patrick Wood",status:"Delivered"},
+        {id:28,date:"INVALID",customer:"William Roberts",model:"911 Dakar",year:2024,price:270000,mileage:1050,payment:"Cash",city:"Salt Lake City",state:"UT",seller:"Karen Diaz",status:"Awaiting Pickup"},
+        {id:29,date:"2025-05-12",customer:"Sofia Turner",model:"Taycan GTS",year:2023,price:139000,mileage:6250,payment:"Financing",city:"Raleigh",state:"NC",seller:"Justin Cox",status:"In Transit"},
+        {id:30,date:"2025-06-18",customer:"Mason Phillips",model:"Cayenne",year:2021,price:76800,mileage:38400,payment:"Credit Card",city:"Detroit",state:"MI",seller:"Betty Ward",status:"Delivered"},
+        {id:31,date:"INVALID",customer:"Ella Campbell",model:"718 Cayman GT4 RS",year:2024,price:173600,mileage:400,payment:"Wire Transfer",city:"Columbus",state:"OH",seller:"Gary Reed",status:"Pending"},
+        {id:32,date:"2025-07-07",customer:"Logan Parker",model:"911 Carrera GTS",year:2022,price:119900,mileage:13600,payment:"Cash",city:"Indianapolis",state:"IN",seller:"maria foster",status:"Delivered"},
+        {id:33,date:"2025-07-22",customer:"Grace Evans",model:"Panamera 4 E-Hybrid",year:2023,price:109250,mileage:8900,payment:"Lease",city:"Fort Worth",state:"TX",seller:"Harold Bennett",status:"In Transit"},
+        {id:34,date:"2025-08-14",customer:"Jacob Edwards",model:"Macan T",year:2022,price:82000,mileage:21750,payment:"Wire Transfer",city:"Jacksonville",state:"FL",seller:"Teresa Cook",status:"Delivered"},
+        {id:35,date:"2025-09-01",customer:"Victoria Collins",model:"Taycan Turbo S",year:2025,price:214000,mileage:0,payment:"Crypto Payment",city:"San Diego",state:"CA",seller:"Frank Morgan",status:"Pending Review"},
+        {id:36,date:"INVALID",customer:"Andrew Simmons",model:"911 Carrera",year:2024,price:124500,mileage:4800,payment:"Credit Card",city:"Tampa",state:"FL",seller:"natalie",status:"Delivered"},
+        {id:37,date:"2025-09-18",customer:"Chloe Bennett",model:"Cayenne S",year:2023,price:98200,mileage:12200,payment:"Bank Transfer",city:"Sacramento",state:"CA",seller:"ERIC woods",status:"Pending"},
+        {id:38,date:"2025-10-04",customer:"Ryan-Cooper",model:"Macan",year:2022,price:67500,mileage:24100,payment:"Financing",city:"Cleveland",state:"OH",seller:"Patricia Fox",status:"Delivered"},
+        {id:39,date:"2025-10-12",customer:"Hannah Reed",model:"Taycan",year:2025,price:116900,mileage:0,payment:"Wire Transfer",city:"Milwaukee",state:"WI",seller:"alan price",status:"In Transit"},
+        {id:40,date:"2025-10-29",customer:"Dylan Parker",model:"Panamera 4S",year:2024,price:112000,mileage:10,payment:"Cash",city:"Kansas City",state:"MO",seller:"Sandra Hill",status:"Delivered"},
+        {id:41,date:"2025-02-11",customer:"Lily Coleman",model:"718 Boxster",year:2021,price:74000,mileage:31000,payment:"Debit Card",city:"Omaha",state:"NE",seller:"Victor Lee",status:"Cancelled"},
+        {id:42,date:"2025-11-16",customer:"Nathan Hughes",model:"911 Turbo",year:2024,price:198300,mileage:2400,payment:"Wire Transfer",city:"Albuquerque",state:"NM",seller:"monica",status:"Awaiting Delivery"},
+        {id:43,date:"INVALID",customer:"Zoe Foster",model:"Cayenne Coupe",year:2023,price:103750,mileage:6773,payment:"Wire Transfer",city:"Tucson",state:"AZ",seller:"Gregory Adams",status:"Pending Approval"},
+        {id:44,date:"INVALID",customer:"Caleb Ward",model:"Macan GTS",year:2024,price:93600,mileage:5800,payment:"Financing",city:"Fresno",state:"CA",seller:"Laura West",status:"Shipped"},
+        {id:45,date:"2025-12-07",customer:"Stella Brooks",model:"Taycan 4S",year:2025,price:129000,mileage:0,payment:"ACH Payment",city:"Virginia Beach",state:"VA",seller:"Henry King",status:"In Transit"},
+        {id:46,date:"2025-12-22",customer:"Owen Bryant",model:"Panamera Turbo",year:2022,price:136000,mileage:18400,payment:"Credit Card",city:"Colorado Springs",state:"CO",seller:"amber clark",status:"Delivered"},
+        {id:47,date:"INVALID",customer:"Nora Simmons",model:"911 GT3 RS",year:2024,price:286500,mileage:700,payment:"Wire Transfer",city:"Arlington",state:"TX",seller:"PETER Lane",status:"Pending"},
+        {id:48,date:"2026-01-08",customer:"Isaac Butler",model:"Cayenne E-Hybrid",year:2023,price:92800,mileage:15000,payment:"Lease",city:"Bakersfield",state:"CA",seller:"Grace Morris",status:"Delivered"},
+        {id:49,date:"2026-01-15",customer:"Leah Henderson",model:"Macan T",year:2022,price:72400,mileage:19750,payment:"Cash",city:"Mesa",state:"AZ",seller:"Kyle Perry",status:"Awaiting Pickup"},
+        {id:50,date:"2026-01-28",customer:"Christian Bailey",model:"Taycan Turbo",year:2025,price:158500,mileage:3200,payment:"Crypto Payment",city:"Atlanta",state:"GA",seller:"megan reed",status:"Delivered"},
+        {id:51,date:"2026-02-03",customer:"Audrey Russell",model:"718 Cayman",year:2021,price:69900,mileage:27600,payment:"Bank Transfer",city:"Long Beach",state:"CA",seller:"Carl Simmons",status:"Pending"},
+        {id:52,date:"INVALID",customer:"Hunter Griffin",model:"911 Targa 4",year:2024,price:141250,mileage:2100,payment:"Financing",city:"Oakland",state:"CA",seller:"LINDA cole",status:"In Transit"},
+        {id:53,date:"2026-02-19",customer:"Scarlett Diaz",model:"Panamera",year:2020,price:71500,mileage:52000,payment:"Wire Transfer",city:"Tulsa",state:"OK",seller:"Martin Brooks",status:"Delivered"},
+        {id:54,date:"2026-02-25",customer:"Eli Jenkins",model:"Cayenne Turbo",year:2023,price:146800,mileage:11300,payment:"Credit Card",city:"Wichita",state:"KS",seller:"Diana Long",status:"Pending"},
+        {id:55,date:"2026-03-01",customer:"Madison Powell",model:"Macan Electric",year:2025,price:89700,mileage:0,payment:"Lease",city:"New Orleans",state:"LA",seller:"Steve Ross",status:"Delivered"},
+        {id:56,date:"2026-03-14",customer:"Adrian Sanders",model:"911 Carrera S",year:2022,price:104600,mileage:15900,payment:"Bank Transfer",city:"Honolulu",state:"HI",seller:"Olivia Cruz",status:"Cancelled"},
+        {id:57,date:"INVALID",customer:"Penelope Barnes",model:"Taycan GTS",year:2024,price:142000,mileage:6600,payment:"Wire Transfer",city:"Anaheim",state:"CA",seller:"Patrick Wood",status:"Delivered"},
+        {id:58,date:"2026-04-08",customer:"Nolan Fisher",model:"Cayenne",year:2021,price:78400,mileage:40250,payment:"Cash",city:"Henderson",state:"NV",seller:"Karen Stone",status:"Awaiting Review"},
+        {id:59,date:"INVALID",customer:"Layla Marshall",model:"718 Spyder RS",year:2025,price:169000,mileage:850,payment:"Financing",city:"Lexington",state:"KY",seller:"justin fox",status:"In Transit"},
+        {id:60,date:"2026-04-21",customer:"Gabriel Owens",model:"911 Dakar",year:2024,price:268900,mileage:1400,payment:"Credit Card",city:"Riverside",state:"CA",seller:"Betty James",status:"Delivered"},
+        {id:61,date:"2026-04-29",customer:"Victoria Hart",model:"Panamera 4",year:2023,price:101300,mileage:12700,payment:"Wire Transfer",city:"Corpus Christi",state:"TX",seller:"Gary Price",status:"Pending"},
+        {id:62,date:"2026-05-05",customer:"Julian Stone",model:"Macan S",year:2021,price:66750,mileage:29800,payment:"Cash",city:"St. Louis",state:"MO",seller:"maria green",status:"Delivered"},
+        {id:63,date:"2026-05-14",customer:"Brooklyn Webb",model:"Taycan Cross Turismo",year:2024,price:127900,mileage:7500,payment:"Lease",city:"Pittsburgh",state:"PA",seller:"Harold Young",status:"In Transit"},
+        {id:64,date:"2026-05-23",customer:"Aaron Kim",model:"Cayenne Turbo GT",year:2025,price:200000,mileage:1950,payment:"Wire Transfer",city:"Cincinnati",state:"OH",seller:"Teresa Ward",status:"Delivered"},
+        {id:65,date:"2026-06-02",customer:"Claire Watson",model:"911 Carrera Cabriolet",year:2023,price:132000,mileage:8800,payment:"Crypto Payment",city:"Anchorage",state:"AK",seller:"Frank Reed",status:"Pending Review"},
+        {id:66,date:"2026-06-15",customer:"Sebastian Brooks",model:"718 Cayman GT4 RS",year:2024,price:176400,mileage:600,payment:"Credit Card",city:"Plano",state:"TX",seller:"Angela Moore",status:"Delivered"},
+        {id:67,date:"INVALID",customer:"Bella Ramirez",model:"Panamera 4 E-Hybrid",year:2022,price:108500,mileage:16200,payment:"Bank Transfer",city:"Newark",state:"NJ",seller:"rachel west",status:"Cancelled"},
+        {id:68,date:"2026-07-07",customer:"Miles Peterson",model:"Macan",year:2021,price:59000,mileage:36000,payment:"Financing",city:"Greensboro",state:"NC",seller:"Thomas Fox",status:"Awaiting Delivery"},
+        {id:69,date:"2026-07-20",customer:"Skylar Rogers",model:"Taycan Turbo S",year:2025,price:218000,mileage:0,payment:"Wire Transfer",city:"Lincoln",state:"NE",seller:"LISA Dunn",status:"Pending"},
+        {id:70,date:"INVALID",customer:"Dominic Kelly",model:"Cayenne S",year:2024,price:99950,mileage:5300,payment:"Debit Card",city:"Jersey City",state:"NJ",seller:"Brian Allen",status:"Delivered"},
+        {id:71,date:"2026-04-08",customer:"Lucy Howard",model:"911 Carrera GTS",year:2024,price:121750,mileage:5872,payment:"Credit Card",city:"Chandler",state:"AZ",seller:"George Hall",status:"Delivered"},
+        {id:72,date:"2026-08-18",customer:"Everett Cox",model:"718 Boxster GTS",year:2023,price:91500,mileage:13300,payment:"Lease",city:"Reno",state:"NV",seller:"Helen King",status:"Shipped"},
+        {id:73,date:"2026-08-31",customer:"Maya Rivera",model:"Panamera Turbo S",year:2022,price:134000,mileage:20100,payment:"Wire Transfer",city:"Buffalo",state:"NY",seller:"samuel price",status:"In Transit"},
+        {id:74,date:"2026-09-09",customer:"Connor Ward",model:"Macan GTS",year:2024,price:96800,mileage:0,payment:"ACH Payment",city:"Durham",state:"NC",seller:"Peter Ford",status:"Delivered"},
+        {id:75,date:"2026-09-17",customer:"Eliana Bell",model:"Taycan 4S",year:2025,price:131600,mileage:2900,payment:"Wire Transfer",city:"Laredo",state:"TX",seller:"Angela Green",status:"Pending Approval"},
+        {id:76,date:"2026-09-28",customer:"Cameron Murphy",model:"Cayenne E-Hybrid",year:2023,price:94300,mileage:13100,payment:"Cash",city:"Madison",state:"WI",seller:"Victor Stone",status:"Delivered"},
+        {id:77,date:"2026-10-06",customer:"Ariana Cook",model:"911 Turbo S",year:2025,price:242000,mileage:1100,payment:"Crypto Payment",city:"Lubbock",state:"TX",seller:"Rachel Turner",status:"Awaiting Pickup"},
+        {id:78,date:"2026-10-16",customer:"Wesley Morgan",model:"718 Cayman S",year:2022,price:82750,mileage:22500,payment:"Credit Card",city:"Toledo",state:"OH",seller:"Chris Moore",status:"Cancelled"},
+        {id:79,date:"2026-10-29",customer:"Naomi Peterson",model:"Macan Electric",year:2026,price:91300,mileage:0,payment:"Wire Transfer",city:"Irvine",state:"CA",seller:"LAURA Hill",status:"Delivered"},
+        {id:80,date:"2026-11-03",customer:"Jason Perry",model:"Panamera",year:2021,price:79900,mileage:44800,payment:"Financing",city:"Garland",state:"TX",seller:"Martin Young",status:"Pending"},
+        {id:81,date:"INVALID",customer:"Riley Flores",model:"Cayenne Coupe",year:2024,price:111000,mileage:6700,payment:"Bank Transfer",city:"Irving",state:"TX",seller:"Diana Cooper",status:"In Transit"},
+        {id:82,date:"2026-12-11",customer:"Hazel Long",model:"911 Targa 4S",year:2023,price:156500,mileage:4200,payment:"Cash",city:"Chesapeake",state:"VA",seller:"Steve Gray",status:"Delivered"},
+        {id:83,date:"2026-12-24",customer:"Easton Bailey",model:"Taycan",year:2025,price:119900,mileage:1250,payment:"Lease",city:"Scottsdale",state:"AZ",seller:"Olivia Ross",status:"Pending"},
+        {id:84,date:"INVALID",customer:"Aurora Cooper",model:"Macan T",year:2022,price:73200,mileage:18600,payment:"Wire Transfer",city:"Norfolk",state:"VA",seller:"Patrick Wood",status:"Delivered"},
+        {id:85,date:"2026-12-28",customer:"Colton Richardson",model:"911 GT3",year:2024,price:224000,mileage:3000,payment:"Wire Transfer",city:"Boise",state:"ID",seller:"Karen Diaz",status:"Awaiting Delivery"},
+        {id:86,date:"2027-01-15",customer:"Mason Stewart",model:"911 Carrera",year:2024,price:126900,mileage:7200,payment:"Credit Card",city:"Orlando",state:"FL",seller:"kevin brown",status:"Delivered"},
+        {id:87,date:"2027-01-29",customer:"Harper Reed",model:"Cayenne",year:2023,price:84500,mileage:21400,payment:"Bank Transfer",city:"San Jose",state:"CA",seller:"AMANDA Lee",status:"Pending"},
+        {id:88,date:"2027-02-11",customer:"Tyler-Morris",model:"Macan S",year:2022,price:69800,mileage:26300,payment:"Financing",city:"Tampa",state:"FL",seller:"Brian Hall",status:"Delivered"},
+        {id:89,date:"INVALID",customer:"Natalie Brooks",model:"Taycan 4S",year:2025,price:132700,mileage:0,payment:"Wire Transfer",city:"Denver",state:"CO",seller:"jessica white",status:"In Transit"},
+        {id:90,date:"2027-03-05",customer:"Brandon Parker",model:"Panamera",year:2021,price:81000,mileage:42,payment:"Cash",city:"Austin",state:"TX",seller:"Thomas King",status:"Delivered"},
+        {id:91,date:"2027-03-18",customer:"Lauren Foster",model:"718 Cayman",year:2023,price:78900,mileage:17500,payment:"Debit Card",city:"Seattle",state:"WA",seller:"Victor Lee",status:"Cancelled"},
+        {id:92,date:"2027-04-02",customer:"Adam Hughes",model:"911 Turbo S",year:2026,price:249300,mileage:900,payment:"Wire Transfer",city:"Boston",state:"MA",seller:"monica green",status:"Awaiting Delivery"},
+        {id:93,date:"INVALID",customer:"Julia Coleman",model:"Cayenne Coupe",year:2024,price:108750,mileage:5530,payment:"Wire Transfer",city:"Phoenix",state:"AZ",seller:"Gregory Adams",status:"Pending Approval"},
+        {id:94,date:"INVALID",customer:"Caleb Simmons",model:"Macan Electric",year:2026,price:92600,mileage:0,payment:"Financing",city:"Chicago",state:"IL",seller:"Laura West",status:"Shipped"},
+        {id:95,date:"2027-05-12",customer:"Ariana Price",model:"Taycan Turbo",year:2025,price:164000,mileage:0,payment:"ACH Payment",city:"Dallas",state:"TX",seller:"Henry King",status:"In Transit"},
+        {id:96,date:"2027-05-27",customer:"Owen Rivera",model:"Panamera 4S",year:2024,price:119000,mileage:13400,payment:"Credit Card",city:"San Francisco",state:"CA",seller:"amber clark",status:"Delivered"},
+        {id:97,date:"INVALID",customer:"Nora Bennett",model:"911 GT3",year:2026,price:232500,mileage:1700,payment:"Wire Transfer",city:"Las Vegas",state:"NV",seller:"PETER Lane",status:"Pending"},
+        {id:98,date:"2027-06-18",customer:"Isaac Turner",model:"Cayenne E-Hybrid",year:2023,price:96800,mileage:14000,payment:"Lease",city:"Charlotte",state:"NC",seller:"Grace Morris",status:"Delivered"},
+        {id:99,date:"2027-07-03",customer:"Leah Scott",model:"Macan T",year:2022,price:74400,mileage:20750,payment:"Cash",city:"Mesa",state:"AZ",seller:"Kyle Perry",status:"Awaiting Pickup"},
+        {id:100,date:"2027-07-22",customer:"Christian Bailey",model:"Taycan GTS",year:2025,price:148500,mileage:5200,payment:"Crypto Payment",city:"Atlanta",state:"GA",seller:"megan reed",status:"Delivered"},
+        {id:101,date:"2027-08-08",customer:"Audrey Russell",model:"718 Boxster",year:2021,price:71900,mileage:29600,payment:"Bank Transfer",city:"Long Beach",state:"CA",seller:"Carl Simmons",status:"Pending"},
+        {id:102,date:"INVALID",customer:"Hunter Griffin",model:"911 Targa 4",year:2024,price:143250,mileage:3100,payment:"Financing",city:"Oakland",state:"CA",seller:"LINDA cole",status:"In Transit"},
+        {id:103,date:"2027-09-19",customer:"Scarlett Diaz",model:"Panamera Turbo",year:2020,price:137500,mileage:48000,payment:"Wire Transfer",city:"Tulsa",state:"OK",seller:"Martin Brooks",status:"Delivered"},
+        {id:104,date:"2027-09-25",customer:"Eli Jenkins",model:"Cayenne Turbo GT",year:2025,price:204800,mileage:3300,payment:"Credit Card",city:"Wichita",state:"KS",seller:"Diana Long",status:"Pending"},
+        {id:105,date:"2027-10-01",customer:"Madison Powell",model:"911 Dakar",year:2024,price:271700,mileage:1050,payment:"Lease",city:"New Orleans",state:"LA",seller:"Steve Ross",status:"Delivered"}
+    ];
+
+    /* ============================================================
+       CHART COLOR PALETTE
+       ============================================================ */
+    const CHART_COLORS = [
+        '#D5001C','#C9A96E','#4A9EDE','#6EC8A0','#E87040',
+        '#A87CE8','#E8D5A8','#DE4A6E','#4ADEBC','#DE9E4A',
+        '#7CB4E8','#E8A87C','#8CE86E','#E86EA8','#6EE8D5'
+    ];
+
+    const CHART_COLORS_ALPHA = CHART_COLORS.map(c => c + '33');
+
+    /* ============================================================
+       UTILITY FUNCTIONS
+       ============================================================ */
+    function countBy(arr, key) {
+        const map = {};
+        arr.forEach(item => {
+            const val = item[key];
+            map[val] = (map[val] || 0) + 1;
+        });
+        return map;
+    }
+
+    function sumBy(arr, key) {
+        return arr.reduce((sum, item) => sum + (item[key] || 0), 0);
+    }
+
+    function sortedEntries(obj, limit) {
+        const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+        return limit ? entries.slice(0, limit) : entries;
+    }
+
+    function formatCurrency(val) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(val);
+    }
+
+    function formatNumber(val) {
+        return new Intl.NumberFormat('en-US').format(val);
+    }
+
+    function getModelFamily(model) {
+        if (model.startsWith('911')) return '911';
+        if (model.startsWith('718')) return '718';
+        if (model.startsWith('Cayenne')) return 'Cayenne';
+        if (model.startsWith('Macan')) return 'Macan';
+        if (model.startsWith('Taycan')) return 'Taycan';
+        if (model.startsWith('Panamera')) return 'Panamera';
+        return model;
+    }
+
+    /* ============================================================
+       STATE & FILTERS
+       ============================================================ */
+    let filteredData = [...RAW_DATA];
+    let charts = {};
+
+    function getFilterValues() {
+        return {
+            model: document.getElementById('filterModel').value,
+            year: document.getElementById('filterYear').value,
+            city: document.getElementById('filterCity').value,
+            payment: document.getElementById('filterPayment').value
+        };
+    }
+
+    function applyFilters() {
+        const filters = getFilterValues();
+        filteredData = RAW_DATA.filter(row => {
+            if (filters.model && row.model !== filters.model) return false;
+            if (filters.year && String(row.year) !== filters.year) return false;
+            if (filters.city && row.city !== filters.city) return false;
+            if (filters.payment && row.payment !== filters.payment) return false;
+            return true;
+        });
+        updateAll();
+    }
+
+    function populateFilters() {
+        const models = [...new Set(RAW_DATA.map(r => r.model))].sort();
+        const years = [...new Set(RAW_DATA.map(r => r.year))].sort((a, b) => a - b);
+        const cities = [...new Set(RAW_DATA.map(r => r.city))].sort();
+        const payments = [...new Set(RAW_DATA.map(r => r.payment))].sort();
+
+        fillSelect('filterModel', models);
+        fillSelect('filterYear', years);
+        fillSelect('filterCity', cities);
+        fillSelect('filterPayment', payments);
+    }
+
+    function fillSelect(id, options) {
+        const sel = document.getElementById(id);
+        const firstOpt = sel.options[0].textContent;
+        sel.innerHTML = `<option value="">${firstOpt}</option>`;
+        options.forEach(opt => {
+            const o = document.createElement('option');
+            o.value = opt;
+            o.textContent = opt;
+            sel.appendChild(o);
+        });
+    }
+
+    /* ============================================================
+       KPIs
+       ============================================================ */
+    function updateKPIs() {
+        const data = filteredData;
+        const totalSales = data.length;
+        const totalRevenue = sumBy(data, 'price');
+        const avgTicket = totalSales > 0 ? totalRevenue / totalSales : 0;
+
+        const modelCounts = countBy(data, 'model');
+        const topModelEntry = sortedEntries(modelCounts, 1)[0];
+        const cityCounts = countBy(data, 'city');
+        const topCityEntry = sortedEntries(cityCounts, 1)[0];
+
+        document.getElementById('kpiTotalSales').textContent = formatNumber(totalSales);
+        document.getElementById('kpiTotalSalesDetail').textContent = `unidades vendidas`;
+        document.getElementById('kpiRevenue').textContent = formatCurrency(totalRevenue);
+        document.getElementById('kpiRevenueDetail').textContent = `receita acumulada`;
+        document.getElementById('kpiAvgTicket').textContent = formatCurrency(avgTicket);
+        document.getElementById('kpiAvgTicketDetail').textContent = `por veículo`;
+        document.getElementById('kpiTopModel').textContent = topModelEntry ? topModelEntry[0] : '—';
+        document.getElementById('kpiTopModelDetail').textContent = topModelEntry ? `${topModelEntry[1]} unidades vendidas` : '';
+        document.getElementById('kpiTopCity').textContent = topCityEntry ? topCityEntry[0] : '—';
+        document.getElementById('kpiTopCityDetail').textContent = topCityEntry ? `${topCityEntry[1]} vendas realizadas` : '';
+        document.getElementById('recordCount').textContent = `${totalSales} registros`;
+    }
+
+    /* ============================================================
+       CHART DEFAULTS
+       ============================================================ */
+    Chart.defaults.color = 'rgba(255,255,255,0.65)';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.plugins.legend.labels.boxWidth = 12;
+    Chart.defaults.plugins.legend.labels.padding = 16;
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(14,20,24,0.95)';
+    Chart.defaults.plugins.tooltip.borderColor = 'rgba(201,169,110,0.3)';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.titleColor = '#C9A96E';
+    Chart.defaults.plugins.tooltip.bodyColor = '#FFFFFF';
+    Chart.defaults.plugins.tooltip.padding = 12;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.titleFont = { weight: '600' };
+
+    /* ============================================================
+       CHART INSTANCES — initialized once, updated dynamically
+       ============================================================ */
+
+    // ─── 1. Models by City (Stacked Bar) ───
+    function getModelCityData() {
+        const data = filteredData;
+        const cityCounts = countBy(data, 'city');
+        const topCities = sortedEntries(cityCounts, 8).map(e => e[0]);
+        const cityData = data.filter(r => topCities.includes(r.city));
+        const families = [...new Set(cityData.map(r => getModelFamily(r.model)))].sort();
+        const familyCounts = {};
+        families.forEach(fam => {
+            familyCounts[fam] = {};
+            topCities.forEach(city => { familyCounts[fam][city] = 0; });
+        });
+        cityData.forEach(r => {
+            familyCounts[getModelFamily(r.model)][r.city]++;
+        });
+        const datasets = families.map((fam, i) => ({
+            label: fam,
+            data: topCities.map(city => familyCounts[fam][city]),
+            backgroundColor: CHART_COLORS[i % CHART_COLORS.length],
+            borderRadius: 4,
+            borderSkipped: false,
+            maxBarThickness: 32
+        }));
+        return { labels: topCities, datasets };
+    }
+
+    function initModelCityChart() {
+        const { labels, datasets } = getModelCityData();
+        charts.modelCity = new Chart(document.getElementById('chartModelCity'), {
+            type: 'bar',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 700, easing: 'easeOutQuart' },
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top', align: 'end' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.dataset.label}: ${ctx.raw} ${ctx.raw === 1 ? 'venda' : 'vendas'}`
+                        }
+                    }
+                },
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 45 } },
+                    y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                }
+            }
+        });
+    }
+
+    function updateModelCityChart() {
+        const { labels, datasets } = getModelCityData();
+        const chart = charts.modelCity;
+        chart.data.labels = labels;
+        chart.data.datasets = datasets;
+        chart.update('active');
+    }
+
+    // ─── 2. Model Year Distribution ───
+    function getModelYearData() {
+        const yearCounts = countBy(filteredData, 'year');
+        const sortedYears = Object.keys(yearCounts).sort();
+        const values = sortedYears.map(y => yearCounts[y]);
+        return {
+            labels: sortedYears,
+            datasets: [{
+                label: 'Vendas',
+                data: values,
+                backgroundColor: sortedYears.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 48
+            }]
+        };
+    }
+
+    function initModelYearChart() {
+        charts.modelYear = new Chart(document.getElementById('chartModelYear'), {
+            type: 'bar',
+            data: getModelYearData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 700, easing: 'easeOutQuart' },
+                indexAxis: 'x',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: { label: ctx => `${ctx.raw} ${ctx.raw === 1 ? 'venda' : 'vendas'}` }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                }
+            }
+        });
+    }
+
+    function updateModelYearChart() {
+        const newData = getModelYearData();
+        const chart = charts.modelYear;
+        chart.data.labels = newData.labels;
+        chart.data.datasets[0].data = newData.datasets[0].data;
+        chart.data.datasets[0].backgroundColor = newData.datasets[0].backgroundColor;
+        chart.update('active');
+    }
+
+    // ─── 3. Payment Methods (Doughnut) ───
+    function getPaymentData() {
+        const paymentCounts = countBy(filteredData, 'payment');
+        const sorted = sortedEntries(paymentCounts);
+        return {
+            labels: sorted.map(e => e[0]),
+            datasets: [{
+                data: sorted.map(e => e[1]),
+                backgroundColor: sorted.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+                borderColor: '#22262B',
+                borderWidth: 3,
+                hoverOffset: 8
+            }]
+        };
+    }
+
+    function initPaymentChart() {
+        charts.payment = new Chart(document.getElementById('chartPayment'), {
+            type: 'doughnut',
+            data: getPaymentData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 700, easing: 'easeOutQuart' },
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'right', labels: { padding: 12, font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => {
+                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = ((ctx.raw / total) * 100).toFixed(1);
+                                return `${ctx.label}: ${ctx.raw} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updatePaymentChart() {
+        const newData = getPaymentData();
+        const chart = charts.payment;
+        chart.data.labels = newData.labels;
+        chart.data.datasets[0].data = newData.datasets[0].data;
+        chart.data.datasets[0].backgroundColor = newData.datasets[0].backgroundColor;
+        chart.update('active');
+    }
+
+    // ─── 4. Top 10 Models (Horizontal Bar) ───
+    function getTopModelsData() {
+        const modelCounts = countBy(filteredData, 'model');
+        const top10 = sortedEntries(modelCounts, 10);
+        return {
+            labels: top10.map(e => e[0]),
+            datasets: [{
+                label: 'Vendas',
+                data: top10.map(e => e[1]),
+                backgroundColor: top10.map((_, i) => CHART_COLORS[i % CHART_COLORS.length] + 'CC'),
+                borderColor: top10.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+                borderWidth: 1,
+                borderRadius: 4,
+                borderSkipped: false,
+                maxBarThickness: 24
+            }]
+        };
+    }
+
+    function initTopModelsChart() {
+        charts.topModels = new Chart(document.getElementById('chartTopModels'), {
+            type: 'bar',
+            data: getTopModelsData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 700, easing: 'easeOutQuart' },
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: { label: ctx => `${ctx.raw} ${ctx.raw === 1 ? 'venda' : 'vendas'}` }
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function updateTopModelsChart() {
+        const newData = getTopModelsData();
+        const chart = charts.topModels;
+        chart.data.labels = newData.labels;
+        chart.data.datasets[0].data = newData.datasets[0].data;
+        chart.data.datasets[0].backgroundColor = newData.datasets[0].backgroundColor;
+        chart.data.datasets[0].borderColor = newData.datasets[0].borderColor;
+        chart.update('active');
+    }
+
+    // ─── 5. Revenue by Model Family (Polar Area) ───
+    function getRevenueModelData() {
+        const familyRevenue = {};
+        filteredData.forEach(r => {
+            const fam = getModelFamily(r.model);
+            familyRevenue[fam] = (familyRevenue[fam] || 0) + r.price;
+        });
+        const sorted = sortedEntries(familyRevenue);
+        return {
+            labels: sorted.map(e => e[0]),
+            datasets: [{
+                data: sorted.map(e => e[1]),
+                backgroundColor: sorted.map((_, i) => CHART_COLORS[i % CHART_COLORS.length] + '99'),
+                borderColor: sorted.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+                borderWidth: 2
+            }]
+        };
+    }
+
+    function initRevenueModelChart() {
+        charts.revenueModel = new Chart(document.getElementById('chartRevenueModel'), {
+            type: 'polarArea',
+            data: getRevenueModelData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 700, easing: 'easeOutQuart' },
+                plugins: {
+                    legend: { position: 'right', labels: { padding: 12 } },
+                    tooltip: {
+                        callbacks: { label: ctx => `${ctx.label}: ${formatCurrency(ctx.raw)}` }
+                    }
+                },
+                scales: {
+                    r: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { display: false } }
+                }
+            }
+        });
+    }
+
+    function updateRevenueModelChart() {
+        const newData = getRevenueModelData();
+        const chart = charts.revenueModel;
+        chart.data.labels = newData.labels;
+        chart.data.datasets[0].data = newData.datasets[0].data;
+        chart.data.datasets[0].backgroundColor = newData.datasets[0].backgroundColor;
+        chart.data.datasets[0].borderColor = newData.datasets[0].borderColor;
+        chart.update('active');
+    }
+
+    /* ============================================================
+       CHART LIFECYCLE — init once, update dynamically
+       ============================================================ */
+    let chartsInitialized = false;
+
+    function initAllCharts() {
+        initModelCityChart();
+        initModelYearChart();
+        initPaymentChart();
+        initTopModelsChart();
+        initRevenueModelChart();
+        chartsInitialized = true;
+    }
+
+    function updateAllCharts() {
+        if (!chartsInitialized) {
+            initAllCharts();
+            return;
+        }
+        updateModelCityChart();
+        updateModelYearChart();
+        updatePaymentChart();
+        updateTopModelsChart();
+        updateRevenueModelChart();
+    }
+
+    /* ============================================================
+       ACTIVE FILTER INDICATOR
+       ============================================================ */
+    function updateActiveFilters() {
+        let container = document.getElementById('activeFiltersContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'activeFiltersContainer';
+            container.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;min-height:0;transition:all 0.3s ease;';
+            const filtersBar = document.getElementById('filterBar');
+            filtersBar.parentNode.insertBefore(container, filtersBar.nextSibling);
+        }
+
+        const filters = getFilterValues();
+        const activeFilters = [];
+        const filterLabels = { model: 'Modelo', year: 'Ano', city: 'Cidade', payment: 'Pagamento' };
+
+        for (const [key, value] of Object.entries(filters)) {
+            if (value) activeFilters.push({ key, value, label: filterLabels[key] });
+        }
+
+        if (activeFilters.length === 0) {
+            container.innerHTML = '';
+            container.style.marginBottom = '0';
+            return;
+        }
+
+        container.style.marginBottom = '20px';
+        container.innerHTML = activeFilters.map(f => `
+            <span class="active-filter-pill" onclick="clearSingleFilter('${f.key}')" title="Clique para remover">
+                <span style="color:var(--porsche-gold);font-weight:600;margin-right:4px;">${f.label}:</span>
+                ${f.value}
+                <span style="margin-left:6px;opacity:0.5;font-size:0.75rem;">✕</span>
+            </span>
+        `).join('') + `<span style="font-size:0.75rem;color:var(--text-muted);align-self:center;margin-left:4px;">${filteredData.length} de ${RAW_DATA.length} registros</span>`;
+    }
+
+    function clearSingleFilter(key) {
+        const map = { model: 'filterModel', year: 'filterYear', city: 'filterCity', payment: 'filterPayment' };
+        document.getElementById(map[key]).value = '';
+        applyFilters();
+    }
+
+    /* ============================================================
+       VISUAL FEEDBACK — flash effect on chart panels
+       ============================================================ */
+    function flashChartPanels() {
+        document.querySelectorAll('.chart-panel').forEach((panel, i) => {
+            setTimeout(() => {
+                panel.style.transition = 'border-color 0.15s ease, box-shadow 0.15s ease';
+                panel.style.borderColor = 'rgba(201, 169, 110, 0.4)';
+                panel.style.boxShadow = '0 0 20px rgba(201, 169, 110, 0.08)';
+                setTimeout(() => {
+                    panel.style.borderColor = '';
+                    panel.style.boxShadow = '';
+                    setTimeout(() => { panel.style.transition = ''; }, 350);
+                }, 300);
+            }, i * 60);
+        });
+    }
+
+    /* ============================================================
+       INSIGHTS — Popular Cars per City
+       ============================================================ */
+    function updateInsights() {
+        const data = filteredData;
+        const cityMap = {};
+
+        data.forEach(r => {
+            if (!cityMap[r.city]) cityMap[r.city] = { models: {}, totalRevenue: 0, count: 0 };
+            cityMap[r.city].models[r.model] = (cityMap[r.city].models[r.model] || 0) + 1;
+            cityMap[r.city].totalRevenue += r.price;
+            cityMap[r.city].count++;
+        });
+
+        const topCities = Object.entries(cityMap)
+            .filter(([_, info]) => info.count >= 2)
+            .sort((a, b) => b[1].count - a[1].count)
+            .slice(0, 6);
+
+        const grid = document.getElementById('insightsGrid');
+
+        if (topCities.length === 0) {
+            grid.innerHTML = `
+                <div class="no-data" style="grid-column: 1/-1;">
+                    <div class="no-data__icon">🔍</div>
+                    <div>Sem dados suficientes para gerar insights com os filtros atuais.</div>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = topCities.map(([city, info]) => {
+            const topModel = sortedEntries(info.models, 1)[0];
+            const avgRevenue = info.totalRevenue / info.count;
+            const modelList = sortedEntries(info.models, 3).map(([m, c]) => `${m} (${c})`).join(', ');
+            const families = {};
+            data.filter(r => r.city === city).forEach(r => {
+                const fam = getModelFamily(r.model);
+                families[fam] = (families[fam] || 0) + 1;
+            });
+            const topFamily = sortedEntries(families, 1)[0];
+
+            return `
+                <div class="insight-card">
+                    <div class="insight-card__city">📍 ${city}</div>
+                    <div class="insight-card__model">${topModel[0]}</div>
+                    <div class="insight-card__detail">
+                        <strong>${info.count}</strong> vendas realizadas nesta cidade<br>
+                        Ticket médio: <strong>${formatCurrency(avgRevenue)}</strong><br>
+                        Família preferida: <strong>${topFamily[0]}</strong> (${topFamily[1]} vendas)<br>
+                        <span style="color:var(--text-muted)">Modelos: ${modelList}</span>
+                    </div>
+                    <span class="insight-card__tag">🔥 Best-seller local</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    /* ============================================================
+       DATA TABLE
+       ============================================================ */
+    function updateTable() {
+        const tbody = document.getElementById('tableBody');
+        const data = filteredData;
+
+        document.getElementById('tableCount').textContent = `Mostrando ${data.length} registros`;
+
+        tbody.innerHTML = data.map(r => {
+            const statusClass = getStatusClass(r.status);
+            const dateDisplay = r.date === 'INVALID' ? '<span style="color:var(--text-muted)">N/A</span>' : r.date;
+            return `
+                <tr>
+                    <td>${r.id}</td>
+                    <td>${dateDisplay}</td>
+                    <td>${r.customer}</td>
+                    <td style="color:var(--text-primary);font-weight:500">${r.model}</td>
+                    <td>${r.year}</td>
+                    <td>${formatCurrency(r.price)}</td>
+                    <td>${formatNumber(r.mileage)} km</td>
+                    <td>${r.payment}</td>
+                    <td>${r.city}</td>
+                    <td>${r.state}</td>
+                    <td>${r.seller}</td>
+                    <td><span class="status-badge ${statusClass}">${r.status}</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function getStatusClass(status) {
+        const s = status.toLowerCase();
+        if (s === 'delivered') return 'status-badge--delivered';
+        if (s.includes('pending') || s.includes('awaiting')) return 'status-badge--pending';
+        if (s.includes('transit') || s.includes('shipped')) return 'status-badge--transit';
+        if (s === 'cancelled') return 'status-badge--cancelled';
+        return 'status-badge--other';
+    }
+
+    /* ============================================================
+       UPDATE ALL — single entry point for all dynamic updates
+       ============================================================ */
+    function updateAll(isFilterChange) {
+        updateKPIs();
+        updateAllCharts();
+        updateInsights();
+        updateTable();
+        updateActiveFilters();
+        if (isFilterChange) flashChartPanels();
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+        populateFilters();
+        updateAll(false);
+
+        // Attach filter listeners — each change triggers dynamic update
+        ['filterModel', 'filterYear', 'filterCity', 'filterPayment'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                applyFiltersWithFeedback();
+            });
+        });
+
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            document.getElementById('filterModel').value = '';
+            document.getElementById('filterYear').value = '';
+            document.getElementById('filterCity').value = '';
+            document.getElementById('filterPayment').value = '';
+            applyFiltersWithFeedback();
+        });
+    });
+
+    /* ============================================================
+       FILTER APPLICATION WITH VISUAL FEEDBACK
+       ============================================================ */
+    function applyFiltersWithFeedback() {
+        const filters = getFilterValues();
+        filteredData = RAW_DATA.filter(row => {
+            if (filters.model && row.model !== filters.model) return false;
+            if (filters.year && String(row.year) !== filters.year) return false;
+            if (filters.city && row.city !== filters.city) return false;
+            if (filters.payment && row.payment !== filters.payment) return false;
+            return true;
+        });
+        updateAll(true);
+    }
+    </script>
+</body>
+</html>
